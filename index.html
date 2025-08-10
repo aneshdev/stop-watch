@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stopwatch / Clock Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .container {
+            background: #fff;
+            padding: 2em 3em;
+            border-radius: 12px;
+            box-shadow: 0 0 16px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .clock, .stopwatch {
+            font-size: 2em;
+            margin-bottom: 1em;
+            letter-spacing: 2px;
+        }
+        .buttons button {
+            font-size: 1em;
+            padding: 0.5em 1em;
+            margin: 0.5em;
+            border: none;
+            border-radius: 6px;
+            background: #2d89ef;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .buttons button:hover {
+            background: #185fad;
+        }
+        h2 {
+            margin-bottom: 0.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Current Time</h2>
+        <div class="clock" id="clock">00:00:00</div>
+        <h2>Stopwatch</h2>
+        <div class="stopwatch" id="stopwatch">00:00:00</div>
+        <div class="buttons">
+            <button onclick="startStopwatch()">Start</button>
+            <button onclick="stopStopwatch()">Stop</button>
+            <button onclick="resetStopwatch()">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Stopwatch
+        let stopwatchInterval = null;
+        let elapsedMs = 0;
+        let running = false;
+
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const seconds = String(totalSeconds % 60).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        function updateStopwatchDisplay() {
+            document.getElementById('stopwatch').textContent = formatTime(elapsedMs);
+        }
+
+        function startStopwatch() {
+            if (!running) {
+                running = true;
+                let lastTime = Date.now();
+                stopwatchInterval = setInterval(() => {
+                    const now = Date.now();
+                    elapsedMs += now - lastTime;
+                    lastTime = now;
+                    updateStopwatchDisplay();
+                }, 100);
+            }
+        }
+
+        function stopStopwatch() {
+            if (running) {
+                running = false;
+                clearInterval(stopwatchInterval);
+            }
+        }
+
+        function resetStopwatch() {
+            stopStopwatch();
+            elapsedMs = 0;
+            updateStopwatchDisplay();
+        }
+
+        updateStopwatchDisplay();
+    </script>
+</body>
+</html>
